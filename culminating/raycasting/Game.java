@@ -27,6 +27,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     private static final int FOV = 60;
     private static final int RESOLUTION = 2; // must be a number that divides the width of the screen
+
     private double px = 300; // player x
     private double py = 300; // player y
     private double pd = 0; // player direction (degrees)
@@ -59,12 +60,13 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
         double rayDir = pd - FOV/2.0; // where to start casting rays from
         int numRays = 600/RESOLUTION; // the total amount of rays to cast
+
         for (int i = 0; i < numRays; i++) {
             Raycaster.Rayinfo info = rc.castSingleRay(px, py, rayDir);
 
             // For debugging: show each ray, instead of the 3d perspective
             g.setColor(new Color(0x89b4fa));
-            g.drawLine((int)px, (int)py, (int)info.x, (int)info.y); // show the ray on the map
+            g.drawLine((int)px, (int)py, (int)info.getX(), (int)info.getY()); // show the ray on the map
 
             rayDir += (double)FOV/numRays;
         }
@@ -76,7 +78,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         double displayX = RESOLUTION/2.0; // the x position at which the ray should be drawn on the screen
 
         for (int i = 0; i < numRays; i++) {
-            double rawDist = rc.castSingleRay(px, py, rayDir).dist;
+            double rawDist = rc.castSingleRay(px, py, rayDir).getDist();
             double dist = rawDist * Math.cos(Math.toRadians(rayDir - pd)); // correct for fisheye effect
             double wallHeight = 6000/dist; // calculate wall height
 

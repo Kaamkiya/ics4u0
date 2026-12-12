@@ -1,11 +1,13 @@
 public class Raycaster {
     public class Rayinfo extends Vector {
-        public final double dist;
+        private final double dist;
 
         public Rayinfo(double endX, double endY, double dist) {
             super(endX, endY);
             this.dist = dist;
         }
+
+        public double getDist() { return dist; }
     }
 
     private final int[][] map;
