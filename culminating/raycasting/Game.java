@@ -9,6 +9,7 @@ import javax.swing.Timer;
 
 public class Game extends JPanel implements ActionListener, KeyListener {
     private final Timer timer;
+    private final Raycaster rc;
 
     private static int[][] map = {
         // BORDER (REQUIRED)
@@ -37,6 +38,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
         timer = new Timer(17, this);
         timer.start();
+
+        rc = new Raycaster(map);
     }
 
     // TODO: separate rendering from calculations
@@ -55,22 +58,11 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         double rayDir = pd - FOV/2.0; // where to start casting rays from
         int numRays = 600/RESOLUTION; // the total amount of rays to cast
         for (int i = 0; i < numRays; i++) {
-            /* CASTING A SINGLE RAY */
-            double rayx = px; // the current x position of the ray
-            double rayy = py; // the current y position of the ray
-            double dx = Math.sin(Math.toRadians(rayDir)); // the change in x value per "step"
-            double dy = Math.cos(Math.toRadians(rayDir)); // the change in y value per "step"
-
-            while (!pointInWall(rayx, rayy)) {
-                rayx += dx;
-                rayy += dy;
-            }
-            
-            /* END CASTING A SINGLE RAY */
+            Raycaster.Rayinfo info = rc.castSingleRay(px, py, rayDir);
 
             // For debugging: show each ray, instead of the 3d perspective
             g.setColor(new Color(0x89b4fa));
-            g.drawLine((int)px, (int)py, (int)rayx, (int)rayy); // show the ray on the map
+            g.drawLine((int)px, (int)py, (int)info.x, (int)info.y); // show the ray on the map
 
             rayDir += (double)FOV/numRays;
         }
@@ -82,21 +74,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         double displayX = RESOLUTION/2.0; // the x position at which the ray should be drawn on the screen
 
         for (int i = 0; i < numRays; i++) {
-            /* CASTING A SINGLE RAY */
-            double rayx = px; // the current x position of the ray
-            double rayy = py; // the current y position of the ray
-            double dx = Math.sin(Math.toRadians(rayDir)); // the change in x value per "step"
-            double dy = Math.cos(Math.toRadians(rayDir)); // the change in y value per "step"
-
-            while (!pointInWall(rayx, rayy)) {
-                rayx += dx;
-                rayy += dy;
-            }
-            /* END CASTING A SINGLE RAY */
-
-            double rawDist = Math.sqrt(Math.pow(rayx-px, 2) + Math.pow(rayy-py, 2));
+            double rawDist = rc.castSingleRay(px, py, rayDir).dist;
             double dist = rawDist * Math.cos(Math.toRadians(rayDir - pd)); // correct for fisheye effect
-            double wallHeight = 6000/dist;
+            double wallHeight = 6000/dist; // calculate wall height
 
             double darknessFactor = 1.0 / (1.0 + dist * 0.01); // TODO: understand this (desmos)
             g.setColor(new Color(
@@ -104,8 +84,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
                 (int)(darknessFactor*0xb4),
                 (int)(darknessFactor*0xfa)
             ));
-            g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight)); // show the ray on the map
-            
+            g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight)); // show the wall
+
             rayDir += (double)FOV/numRays;
             displayX += RESOLUTION;
         }

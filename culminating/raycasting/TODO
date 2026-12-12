@@ -1,3 +1,4 @@
 - make rect, point classes
 - add comments
 - add header comments (ie author/topic/date)
+- move against wall
