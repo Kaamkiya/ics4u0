@@ -9,9 +9,11 @@ public class Raycaster {
     }
 
     private final int[][] map;
+    private final CollisionDetector cd;
 
-    public Raycaster(int[][] map) {
+    public Raycaster(int[][] map, CollisionDetector cd) {
         this.map = map;
+        this.cd = cd;
     }
 
     public /* TODO: make private */ Rayinfo castSingleRay(double startX, double startY, double startDir) {
@@ -20,7 +22,7 @@ public class Raycaster {
         double dx = Math.sin(Math.toRadians(startDir)); // the change in x value per "step"
         double dy = Math.cos(Math.toRadians(startDir)); // the change in y value per "step"
 
-        while (!Game.pointInWall(rayx, rayy)) {
+        while (!cd.pointInWall(rayx, rayy)) {
             rayx += dx;
             rayy += dy;
         }

@@ -10,6 +10,7 @@ import javax.swing.Timer;
 public class Game extends JPanel implements ActionListener, KeyListener {
     private final Timer timer;
     private final Raycaster rc;
+    private final CollisionDetector cd;
 
     private static int[][] map = {
         // BORDER (REQUIRED)
@@ -39,7 +40,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         timer = new Timer(17, this);
         timer.start();
 
-        rc = new Raycaster(map);
+        cd = new CollisionDetector(map);
+        rc = new Raycaster(map, cd);
     }
 
     // TODO: separate rendering from calculations
@@ -91,23 +93,6 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
     }
 
-    public static boolean pointInWall(double x, double y) {
-        for (int[] rect : map) {
-            if (pointInRect(x, y, rect[0], rect[1], rect[2], rect[3])) return true;
-        }
-        return false;
-    }
-
-    // TODO: move to separate class
-    public static boolean pointInRect(double x, double y, double rx, double ry, double rw, double rh) {
-        return (
-            x >= rx &&
-            x <= (rx+rw) &&
-            y >= ry &&
-            y <= (ry+rh)
-        );
-    }
-
     @Override
     public void actionPerformed(ActionEvent ev) {
         repaint();
@@ -127,7 +112,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
             px += 4*Math.sin(Math.toRadians(pd));
             py += 4*Math.cos(Math.toRadians(pd));
-            if (pointInWall(px, py)) {
+            if (cd.pointInWall(px, py)) {
                 px -= 4*Math.sin(Math.toRadians(pd));
                 py -= 4*Math.cos(Math.toRadians(pd));
             }
@@ -135,7 +120,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
             px -= 4*Math.sin(Math.toRadians(pd));
             py -= 4*Math.cos(Math.toRadians(pd));
-            if (pointInWall(px, py)) {
+            if (cd.pointInWall(px, py)) {
                 px += 4*Math.sin(Math.toRadians(pd));
                 py += 4*Math.cos(Math.toRadians(pd));
             }
