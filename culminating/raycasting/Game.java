@@ -40,8 +40,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         timer.start();
 
         cd = new CollisionDetector(map);
-        rc = new Raycaster(map, cd);
-        p = new Player(300, 300, 0);
+        rc = new Raycaster(cd);
+        p = new Player(300, 300, 0, cd);
     }
 
     // TODO: separate rendering from calculations
@@ -61,7 +61,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         int numRays = 600/RESOLUTION; // the total amount of rays to cast
 
         for (int i = 0; i < numRays; i++) {
-            Raycaster.Rayinfo info = rc.castSingleRay(p.getPos().getX(), p.getPos().getY(), rayDir);
+            Raycaster.Rayinfo info = rc.castSingleRay(p.getPos(), rayDir);
 
             // For debugging: show each ray, instead of the 3d perspective
             g.setColor(new Color(0x89b4fa));
@@ -77,7 +77,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         double displayX = RESOLUTION/2.0; // the x position at which the ray should be drawn on the screen
 
         for (int i = 0; i < numRays; i++) {
-            double rawDist = rc.castSingleRay(p.getPos().getX(), p.getPos().getY(), rayDir).getDist();
+            double rawDist = rc.castSingleRay(p.getPos(), rayDir).getDist();
             double dist = rawDist * Math.cos(Math.toRadians(rayDir - p.getDir())); // correct for fisheye effect
             double wallHeight = 6000/dist; // calculate wall height
 
@@ -111,12 +111,10 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             p.turn(4);
         }
         if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
-            p.step(4);
-            if (cd.pointInWall(p.getPos())) p.step(-4);
+            p.tryStep(4);
         }
         if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
-            p.step(-4);
-            if (cd.pointInWall(p.getPos())) p.step(4);
+            p.tryStep(-4);
         }
     }
 

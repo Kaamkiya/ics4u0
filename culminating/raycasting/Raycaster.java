@@ -1,5 +1,5 @@
 public class Raycaster {
-    public class Rayinfo extends Vector {
+    public static class Rayinfo extends Vector {
         private final double dist;
 
         public Rayinfo(double endX, double endY, double dist) {
@@ -7,32 +7,32 @@ public class Raycaster {
             this.dist = dist;
         }
 
-        public double getDist() { return dist; }
+        public double getDist() {
+            return dist;
+        }
     }
 
-    private final int[][] map;
     private final CollisionDetector cd;
 
-    public Raycaster(int[][] map, CollisionDetector cd) {
-        this.map = map;
+    public Raycaster(CollisionDetector cd) {
         this.cd = cd;
     }
 
-    public /* TODO: make private */ Rayinfo castSingleRay(double startX, double startY, double startDir) {
-        double rayx = startX;
-        double rayy = startY;
-        double dx = Math.sin(Math.toRadians(startDir)); // the change in x value per "step"
-        double dy = Math.cos(Math.toRadians(startDir)); // the change in y value per "step"
+    public /* TODO: make private */ Rayinfo castSingleRay(Vector start, double startDir) {
+        Vector ray = start;
+        Vector displacement = new Vector(
+            Math.sin(Math.toRadians(startDir)),
+            Math.cos(Math.toRadians(startDir))
+        );
 
-        while (!cd.pointInWall(new Vector(rayx, rayy))) {
-            rayx += dx;
-            rayy += dy;
+        while (!cd.pointInWall(ray)) {
+            ray = ray.add(displacement);
         }
 
         return new Rayinfo(
-            rayx,
-            rayy,
-            Math.sqrt(Math.pow(rayx-startX, 2) + Math.pow(rayy-startY, 2))
+            ray.getX(),
+            ray.getY(),
+            Math.sqrt(Math.pow(ray.getX()-start.getX(), 2) + Math.pow(ray.getY()-start.getY(), 2))
         );
     }
 }
