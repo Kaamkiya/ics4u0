@@ -10,7 +10,7 @@ import javax.swing.Timer;
 public class Game extends JPanel implements ActionListener, KeyListener {
     private final Timer timer;
 
-    private int[][] map = {
+    private static int[][] map = {
         // BORDER (REQUIRED)
         {0, 0, 600, 10}, // top boundary
         {0, 0, 10, 500}, // left boundary
@@ -61,18 +61,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             double dx = Math.sin(Math.toRadians(rayDir)); // the change in x value per "step"
             double dy = Math.cos(Math.toRadians(rayDir)); // the change in y value per "step"
 
-            boolean touchingWall = false;
-            for (int[] rect : map) {
-                if (pointInRect(rayx, rayy, rect[0], rect[1], rect[2], rect[3])) touchingWall = true;
-            }
-
-            while (!touchingWall) {
+            while (!pointInWall(rayx, rayy)) {
                 rayx += dx;
                 rayy += dy;
-
-                for (int[] rect : map) {
-                    if (pointInRect(rayx, rayy, rect[0], rect[1], rect[2], rect[3])) touchingWall = true;
-                }
             }
             
             /* END CASTING A SINGLE RAY */
@@ -97,18 +88,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             double dx = Math.sin(Math.toRadians(rayDir)); // the change in x value per "step"
             double dy = Math.cos(Math.toRadians(rayDir)); // the change in y value per "step"
 
-            boolean touchingWall = false;
-            for (int[] rect : map) {
-                if (pointInRect(rayx, rayy, rect[0], rect[1], rect[2], rect[3])) touchingWall = true;
-            }
-
-            while (!touchingWall) {
+            while (!pointInWall(rayx, rayy)) {
                 rayx += dx;
                 rayy += dy;
-
-                for (int[] rect : map) {
-                    if (pointInRect(rayx, rayy, rect[0], rect[1], rect[2], rect[3])) touchingWall = true;
-                }
             }
             /* END CASTING A SINGLE RAY */
 
@@ -127,6 +109,13 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             rayDir += (double)FOV/numRays;
             displayX += RESOLUTION;
         }
+    }
+
+    public static boolean pointInWall(double x, double y) {
+        for (int[] rect : map) {
+            if (pointInRect(x, y, rect[0], rect[1], rect[2], rect[3])) return true;
+        }
+        return false;
     }
 
     // TODO: move to separate class
@@ -158,21 +147,17 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
             px += 4*Math.sin(Math.toRadians(pd));
             py += 4*Math.cos(Math.toRadians(pd));
-            for (int[] rect : map) {
-                if (pointInRect(px, py, rect[0], rect[1], rect[2], rect[3])) {
-                    px -= 4*Math.sin(Math.toRadians(pd));
-                    py -= 4*Math.cos(Math.toRadians(pd));
-                }
+            if (pointInWall(px, py)) {
+                px -= 4*Math.sin(Math.toRadians(pd));
+                py -= 4*Math.cos(Math.toRadians(pd));
             }
         }
         if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
             px -= 4*Math.sin(Math.toRadians(pd));
             py -= 4*Math.cos(Math.toRadians(pd));
-            for (int[] rect : map) {
-                if (pointInRect(px, py, rect[0], rect[1], rect[2], rect[3])) {
-                    px += 4*Math.sin(Math.toRadians(pd));
-                    py += 4*Math.cos(Math.toRadians(pd));
-                }
+            if (pointInWall(px, py)) {
+                px += 4*Math.sin(Math.toRadians(pd));
+                py += 4*Math.cos(Math.toRadians(pd));
             }
         }
     }
@@ -183,7 +168,5 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     }
 
     @Override
-    public void keyTyped(KeyEvent ev) {
-        
-    }
+    public void keyTyped(KeyEvent ev) {}
 }
