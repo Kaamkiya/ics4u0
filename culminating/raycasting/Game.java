@@ -9,8 +9,10 @@ import javax.swing.Timer;
 
 public class Game extends JPanel implements ActionListener, KeyListener {
     private final Timer timer;
+
     private final Raycaster rc;
     private final CollisionDetector cd;
+    private final Player p;
 
     private static int[][] map = {
         // BORDER (REQUIRED)
@@ -28,10 +30,6 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     private static final int FOV = 60;
     private static final int RESOLUTION = 2; // must be a number that divides the width of the screen
 
-    private double px = 300; // player x
-    private double py = 300; // player y
-    private double pd = 0; // player direction (degrees)
-
     public Game() {
         setBackground(new Color(0x1e1e2e));
         setFocusable(true);
@@ -43,6 +41,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
         cd = new CollisionDetector(map);
         rc = new Raycaster(map, cd);
+        p = new Player(300, 300, 0);
     }
 
     // TODO: separate rendering from calculations
@@ -58,28 +57,28 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             g.fillRect(map[i][0], map[i][1], map[i][2], map[i][3]);
         }
 
-        double rayDir = pd - FOV/2.0; // where to start casting rays from
+        double rayDir = p.getDir() - FOV/2.0; // where to start casting rays from
         int numRays = 600/RESOLUTION; // the total amount of rays to cast
 
         for (int i = 0; i < numRays; i++) {
-            Raycaster.Rayinfo info = rc.castSingleRay(px, py, rayDir);
+            Raycaster.Rayinfo info = rc.castSingleRay(p.getPos().getX(), p.getPos().getY(), rayDir);
 
             // For debugging: show each ray, instead of the 3d perspective
             g.setColor(new Color(0x89b4fa));
-            g.drawLine((int)px, (int)py, (int)info.getX(), (int)info.getY()); // show the ray on the map
+            g.drawLine((int)p.getPos().getX(), (int)p.getPos().getY(), (int)info.getX(), (int)info.getY()); // show the ray on the map
 
             rayDir += (double)FOV/numRays;
         }
     }
 
     public void paintPlayingMode(Graphics g) {
-        double rayDir = pd - FOV/2.0; // where to start casting rays from
+        double rayDir = p.getDir() - FOV/2.0; // where to start casting rays from
         int numRays = 600/RESOLUTION; // the total amount of rays to cast
         double displayX = RESOLUTION/2.0; // the x position at which the ray should be drawn on the screen
 
         for (int i = 0; i < numRays; i++) {
-            double rawDist = rc.castSingleRay(px, py, rayDir).getDist();
-            double dist = rawDist * Math.cos(Math.toRadians(rayDir - pd)); // correct for fisheye effect
+            double rawDist = rc.castSingleRay(p.getPos().getX(), p.getPos().getY(), rayDir).getDist();
+            double dist = rawDist * Math.cos(Math.toRadians(rayDir - p.getDir())); // correct for fisheye effect
             double wallHeight = 6000/dist; // calculate wall height
 
             double darknessFactor = 1.0 / (1.0 + dist * 0.01); // TODO: understand this (desmos)
@@ -106,25 +105,21 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         int keycode = ev.getKeyCode();
 
         if (keycode == KeyEvent.VK_LEFT) {
-            pd -= 4;
+            p.turn(-4);
         }
         if (keycode == KeyEvent.VK_RIGHT) {
-            pd += 4;
+            p.turn(4);
         }
         if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
-            px += 4*Math.sin(Math.toRadians(pd));
-            py += 4*Math.cos(Math.toRadians(pd));
-            if (cd.pointInWall(px, py)) {
-                px -= 4*Math.sin(Math.toRadians(pd));
-                py -= 4*Math.cos(Math.toRadians(pd));
+            p.step(4);
+            if (cd.pointInWall(p.getPos().getX(), p.getPos().getY())) {
+                p.step(-4);
             }
         }
         if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
-            px -= 4*Math.sin(Math.toRadians(pd));
-            py -= 4*Math.cos(Math.toRadians(pd));
-            if (cd.pointInWall(px, py)) {
-                px += 4*Math.sin(Math.toRadians(pd));
-                py += 4*Math.cos(Math.toRadians(pd));
+            p.step(-4);
+            if (cd.pointInWall(p.getPos().getX(), p.getPos().getY())) {
+                p.step(4);
             }
         }
     }
