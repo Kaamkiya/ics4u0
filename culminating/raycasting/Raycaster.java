@@ -24,7 +24,7 @@ public class Raycaster {
         double dx = Math.sin(Math.toRadians(startDir)); // the change in x value per "step"
         double dy = Math.cos(Math.toRadians(startDir)); // the change in y value per "step"
 
-        while (!cd.pointInWall(rayx, rayy)) {
+        while (!cd.pointInWall(new Vector(rayx, rayy))) {
             rayx += dx;
             rayy += dy;
         }

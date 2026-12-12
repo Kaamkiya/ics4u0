@@ -112,15 +112,11 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
         if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
             p.step(4);
-            if (cd.pointInWall(p.getPos().getX(), p.getPos().getY())) {
-                p.step(-4);
-            }
+            if (cd.pointInWall(p.getPos())) p.step(-4);
         }
         if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
             p.step(-4);
-            if (cd.pointInWall(p.getPos().getX(), p.getPos().getY())) {
-                p.step(4);
-            }
+            if (cd.pointInWall(p.getPos())) p.step(4);
         }
     }
 

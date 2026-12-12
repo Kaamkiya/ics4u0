@@ -5,9 +5,9 @@ public class CollisionDetector {
         this.map = map;
     }
 
-    public boolean pointInWall(double x, double y) {
+    public boolean pointInWall(Vector v) {
         for (int[] rect : map) {
-            if (pointInRect(x, y, rect[0], rect[1], rect[2], rect[3])) return true;
+            if (pointInRect(v.getX(), v.getY(), rect[0], rect[1], rect[2], rect[3])) return true;
         }
         return false;
     }
