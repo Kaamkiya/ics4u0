@@ -112,10 +112,11 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             }
             /* END CASTING A SINGLE RAY */
 
-            double dist = Math.sqrt(Math.pow(rayx-px, 2) + Math.pow(rayy-py, 2));
+            double rawDist = Math.sqrt(Math.pow(rayx-px, 2) + Math.pow(rayy-py, 2));
+            double dist = rawDist * Math.cos(Math.toRadians(rayDir - pd)); // correct for fisheye effect
             double wallHeight = 6000/dist;
 
-            double darknessFactor = 1.0 / (1.0 + dist * 0.01);
+            double darknessFactor = 1.0 / (1.0 + dist * 0.01); // TODO: understand this (desmos)
             g.setColor(new Color(
                 (int)(darknessFactor*0x89),
                 (int)(darknessFactor*0xb4),
