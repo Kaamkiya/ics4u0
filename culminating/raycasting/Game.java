@@ -44,7 +44,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         p = new Player(300, 300, 0, cd);
     }
 
-    // TODO: separate rendering from calculations
+    // TODO: fully separate rendering from calculations
     public void paint(Graphics g) {
         super.paint(g);
         //paintDebugMode(g);
