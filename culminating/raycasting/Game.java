@@ -30,6 +30,11 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     public static final int FOV = 60;
     public static final int RESOLUTION = 2; // must be a number that divides the width of the screen
 
+    private boolean turningLeft = false;
+    private boolean turningRight = false;
+    private boolean goingForwards = false;
+    private boolean goingBackwards = false;
+
     public Game() {
         setBackground(new Color(0x1e1e2e));
         setFocusable(true);
@@ -51,26 +56,28 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     }
 
     public void drawDebugMode(Graphics g) {
+        Raycaster.Rayinfo[] rays = rc.castRays(p.getPos(), p.getDir());
+
+        g.setColor(new Color(0x89b4fa));
+        for (var ray : rays) {
+            g.drawLine(
+                (int)p.getPos().getX(),
+                (int)p.getPos().getY(),
+                (int)ray.getX(),
+                (int)ray.getY()
+            );
+        }
+
         g.setColor(new Color(0xa6e3a1));
         for (int i = 0; i < map.length; i++) {
             g.fillRect(map[i][0], map[i][1], map[i][2], map[i][3]);
         }
-
-        g.setColor(new Color(0x89b4fa));
-        for (Raycaster.Rayinfo ri : rc.castRays(p.getPos(), p.getDir())) {
-            g.drawLine(
-                (int)p.getPos().getX(),
-                (int)p.getPos().getY(),
-                (int)ri.getX(),
-                (int)ri.getY()
-            );
-        }
     }
 
     public void drawPlayingMode(Graphics g) {
+        Raycaster.Rayinfo[] rays = rc.castRays(p.getPos(), p.getDir());
         double displayX = RESOLUTION/2.0;
 
-        Raycaster.Rayinfo[] rays = rc.castRays(p.getPos(), p.getDir());
         for (var ray : rays) {
             double dist = ray.getDist() *
                 Math.cos(
@@ -94,32 +101,35 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     @Override
     public void actionPerformed(ActionEvent ev) {
         repaint();
+
+        if (turningLeft) p.turn(-2);
+        if (turningRight) p.turn(2);
+        if (goingForwards) p.tryStep(2);
+        if (goingBackwards) p.tryStep(-2);
     }
 
-    // FIXME: make multiple keys work together
     @Override
     public void keyPressed(KeyEvent ev) {
         int keycode = ev.getKeyCode();
 
-        if (keycode == KeyEvent.VK_LEFT) {
-            p.turn(-4);
-        }
-        if (keycode == KeyEvent.VK_RIGHT) {
-            p.turn(4);
-        }
-        if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) {
-            p.tryStep(4);
-        }
-        if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) {
-            p.tryStep(-4);
-        }
+        if (keycode == KeyEvent.VK_LEFT) turningLeft = true;
+        if (keycode == KeyEvent.VK_RIGHT) turningRight = true;
+        if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) goingForwards = true;
+        if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) goingBackwards = true;
     }
 
     @Override
     public void keyReleased(KeyEvent ev) {
-        // required to implement KeyListener, unused
+        int keycode = ev.getKeyCode();
+
+        if (keycode == KeyEvent.VK_LEFT) turningLeft = false;
+        if (keycode == KeyEvent.VK_RIGHT) turningRight = false;
+        if (keycode == KeyEvent.VK_W || keycode == KeyEvent.VK_UP) goingForwards = false;
+        if (keycode == KeyEvent.VK_S || keycode == KeyEvent.VK_DOWN) goingBackwards = false;
     }
 
     @Override
-    public void keyTyped(KeyEvent ev) {}
+    public void keyTyped(KeyEvent ev) {
+        // required to implement KeyListener, unused
+    }
 }
