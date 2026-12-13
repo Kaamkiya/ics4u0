@@ -3,5 +3,4 @@
 - move against wall
 - enemies
 - proper map
-- move ALL math into raycaster.java and have it return data for debug/playing
 - make keys work together (multipress)

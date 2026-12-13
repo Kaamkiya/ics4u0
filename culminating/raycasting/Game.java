@@ -27,8 +27,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         {400, 70, 23, 14},
     };
 
-    private static final int FOV = 60;
-    private static final int RESOLUTION = 2; // must be a number that divides the width of the screen
+    public static final int FOV = 60;
+    public static final int RESOLUTION = 2; // must be a number that divides the width of the screen
 
     public Game() {
         setBackground(new Color(0x1e1e2e));
@@ -44,52 +44,49 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         p = new Player(300, 300, 0, cd);
     }
 
-    // TODO: fully separate rendering from calculations
     public void paint(Graphics g) {
         super.paint(g);
-        //paintDebugMode(g);
-        paintPlayingMode(g);
+        //drawDebugMode(g);
+        drawPlayingMode(g);
     }
 
-    public void paintDebugMode(Graphics g) {
+    public void drawDebugMode(Graphics g) {
         g.setColor(new Color(0xa6e3a1));
         for (int i = 0; i < map.length; i++) {
             g.fillRect(map[i][0], map[i][1], map[i][2], map[i][3]);
         }
 
-        double rayDir = p.getDir() - FOV/2.0; // where to start casting rays from
-        int numRays = 600/RESOLUTION; // the total amount of rays to cast
-
-        for (int i = 0; i < numRays; i++) {
-            Raycaster.Rayinfo info = rc.castSingleRay(p.getPos(), rayDir);
-
-            // For debugging: show each ray, instead of the 3d perspective
-            g.setColor(new Color(0x89b4fa));
-            g.drawLine((int)p.getPos().getX(), (int)p.getPos().getY(), (int)info.getX(), (int)info.getY()); // show the ray on the map
-
-            rayDir += (double)FOV/numRays;
+        g.setColor(new Color(0x89b4fa));
+        for (Raycaster.Rayinfo ri : rc.castRays(p.getPos(), p.getDir())) {
+            g.drawLine(
+                (int)p.getPos().getX(),
+                (int)p.getPos().getY(),
+                (int)ri.getX(),
+                (int)ri.getY()
+            );
         }
     }
 
-    public void paintPlayingMode(Graphics g) {
-        double rayDir = p.getDir() - FOV/2.0; // where to start casting rays from
-        int numRays = 600/RESOLUTION; // the total amount of rays to cast
-        double displayX = RESOLUTION/2.0; // the x position at which the ray should be drawn on the screen
+    public void drawPlayingMode(Graphics g) {
+        double displayX = RESOLUTION/2.0;
 
-        for (int i = 0; i < numRays; i++) {
-            double rawDist = rc.castSingleRay(p.getPos(), rayDir).getDist();
-            double dist = rawDist * Math.cos(Math.toRadians(rayDir - p.getDir())); // correct for fisheye effect
-            double wallHeight = 6000/dist; // calculate wall height
+        Raycaster.Rayinfo[] rays = rc.castRays(p.getPos(), p.getDir());
+        for (var ray : rays) {
+            double dist = ray.getDist() *
+                Math.cos(
+                    Math.toRadians(ray.getDir() - p.getDir())
+                ); // TODO: understand this
 
-            double darknessFactor = 1.0 / (1.0 + dist * 0.01); // TODO: understand this (desmos)
+            double wallHeight = 6000/dist;
+
+            double darknessFactor = 1 / (1 + dist * 0.01);
             g.setColor(new Color(
                 (int)(darknessFactor*0x89),
                 (int)(darknessFactor*0xb4),
                 (int)(darknessFactor*0xfa)
             ));
-            g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight)); // show the wall
+            g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight));
 
-            rayDir += (double)FOV/numRays;
             displayX += RESOLUTION;
         }
     }
