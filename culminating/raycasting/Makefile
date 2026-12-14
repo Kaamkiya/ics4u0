@@ -1,5 +1,5 @@
 make:
-	javac TestFrame.java && java TestFrame
+	javac PacMan.java && java PacMan
 
 clean:
 	rm *.class

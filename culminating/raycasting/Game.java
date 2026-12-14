@@ -1,9 +1,11 @@
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
@@ -13,6 +15,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     private final Raycaster rc;
     private final CollisionDetector cd;
     private final Player p;
+
+    private final Ghost clyde;
 
     private static int[][] map = {
         // BORDER (REQUIRED)
@@ -36,7 +40,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     private boolean goingBackwards = false;
 
     public Game() {
-        setBackground(new Color(0x1e1e2e));
+        setBackground(Color.BLACK);
         setFocusable(true);
 
         addKeyListener(this);
@@ -44,7 +48,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         timer = new Timer(17, this);
         timer.start();
 
-        cd = new CollisionDetector(map);
+        clyde = new Ghost(new Vector(250, 250), new ImageIcon("imgs/clyde.png"));
+
+        cd = new CollisionDetector(map, clyde);
         rc = new Raycaster(cd);
         p = new Player(300, 300, 0, cd);
     }
@@ -82,17 +88,38 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             double dist = ray.getDist() *
                 Math.cos(
                     Math.toRadians(ray.getDir() - p.getDir())
-                ); // TODO: understand this
+                ); // TODO: understand this (perpWallDist on lodev)
 
-            double wallHeight = 6000/dist;
+            if (ray.touchingGhost()) {
+                /*ImageIcon img = new ImageIcon(
+                    clyde.getImage().getScaledInstance(2, (int)(7000/dist), Image.SCALE_DEFAULT)
+                );
+                img.paintIcon(
+                    this,
+                    g,
+                    (int)(displayX-img.getIconWidth()/2),
+                    300 - img.getIconHeight()/2
+                );*/
+                double wallHeight = 7000/dist;
 
-            double darknessFactor = 1 / (1 + dist * 0.01);
-            g.setColor(new Color(
-                (int)(darknessFactor*0x89),
-                (int)(darknessFactor*0xb4),
-                (int)(darknessFactor*0xfa)
-            ));
-            g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight));
+                double darknessFactor = 1 / (1 + dist * 0.01);
+                g.setColor(new Color( // #ffa800 is roughly the orange color for the ghost
+                    (int)(darknessFactor*0xff),
+                    (int)(darknessFactor*0xa8),
+                    (int)(darknessFactor*0x00)
+                ));
+                g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight));
+            } else { // for walls
+                double wallHeight = 7000/dist;
+
+                double darknessFactor = 1 / (1 + dist * 0.01);
+                g.setColor(new Color( // #2121DE is pacman wall blue
+                    (int)(darknessFactor*0x21),
+                    (int)(darknessFactor*0x21),
+                    (int)(darknessFactor*0xde)
+                ));
+                g.drawLine((int)displayX, (int)(300-wallHeight), (int)displayX, (int)(300+wallHeight));
+            }
 
             displayX += RESOLUTION;
         }
@@ -100,12 +127,12 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void actionPerformed(ActionEvent ev) {
-        repaint();
-
         if (turningLeft) p.turn(-2);
         if (turningRight) p.turn(2);
         if (goingForwards) p.tryStep(2);
         if (goingBackwards) p.tryStep(-2);
+
+        repaint();
     }
 
     @Override

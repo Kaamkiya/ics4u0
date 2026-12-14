@@ -2,11 +2,13 @@ public class Raycaster {
     public static class Rayinfo extends Vector {
         private final double dist;
         private final double dir;
+        private final boolean isTouchingGhost;
 
-        public Rayinfo(double endX, double endY, double dist, double dir) {
+        public Rayinfo(double endX, double endY, double dist, double dir, boolean ghost) {
             super(endX, endY);
             this.dist = dist;
             this.dir = dir;
+            this.isTouchingGhost = ghost;
         }
 
         public double getDist() {
@@ -15,6 +17,10 @@ public class Raycaster {
 
         public double getDir() {
             return dir;
+        }
+
+        public boolean touchingGhost() {
+            return isTouchingGhost;
         }
     }
 
@@ -44,15 +50,18 @@ public class Raycaster {
             Math.cos(Math.toRadians(dir))
         );
 
-        while (!cd.pointInWall(ray)) {
+        while (!cd.pointInWall(ray) && !cd.pointInGhost(ray)) {
             ray = ray.add(displacement);
         }
+
+        boolean isTouchingGhost = cd.pointInGhost(ray);
 
         return new Rayinfo(
             ray.getX(),
             ray.getY(),
             Math.sqrt(Math.pow(ray.getX()-start.getX(), 2) + Math.pow(ray.getY()-start.getY(), 2)),
-            dir
+            dir,
+            isTouchingGhost
         );
     }
 }
