@@ -1,6 +1,7 @@
 - add comments
 - add header comments (ie author/topic/date)
 - move against wall
-- enemies
+- enemies (functional ones)
 - proper map
 - minimap
+- raycast twice, once for walls, and then a second time for ghosts

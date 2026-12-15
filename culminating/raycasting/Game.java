@@ -81,6 +81,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     }
 
     public void drawPlayingMode(Graphics g) {
+        // TODO: cast rays for walls and render those, then cast rays for ghosts
         Raycaster.Rayinfo[] rays = rc.castRays(p.getPos(), p.getDir());
         double displayX = RESOLUTION/2.0;
 
